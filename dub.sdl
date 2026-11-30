@@ -1,0 +1,26 @@
+name "shell-colorizer"
+description "Muted, contrast-safe colorizer for shell and log output: line tokenizer, OKLCH palettes, ANSI and JSON span rendering"
+authors "amdphreak"
+copyright "Copyright © 2026, dlang-supplemental contributors"
+license "MIT"
+version "0.1.0"
+# Keep in sync with VERSION, source/shellcolorizer/package.d, and git tag vX.Y.Z.
+
+targetName "shell-colorizer"
+importPaths "source"
+sourcePaths "source"
+
+configuration "cli" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+}
+
+configuration "library" {
+	targetType "library"
+	excludedSourceFiles "source/app.d"
+}
+
+configuration "unittest" {
+	targetType "library"
+	excludedSourceFiles "source/app.d"
+}

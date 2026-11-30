@@ -1,0 +1,16 @@
+2026-11-30T00:15:42.123Z INFO  rundock[4812]: server listening on http://127.0.0.1:8080 in 12ms
+2026-11-30T00:15:43.001Z DEBUG request_id=123e4567-e89b-12d3-a456-426614174000 method=GET path=/api/cards status=200 took=3.4ms
+2026-11-30T00:15:44.517Z WARN  slow query took=2m30s rows=1.5GiB cache=null retry=true
+2026-11-30T00:15:45.900Z ERROR open Z:\code\github.com\dlang-supplemental\shell-colorizer\dub.sdl failed: access denied
+127.0.0.1 - - [30/Nov/2026:00:15:46 -0600] "POST /v1/items HTTP/1.1" 503 512
+Nov 30 00:15:47 devbox sshd[1234]: Accepted publickey for ryan from fe80::1 port 52144
+segfault at 0x7ffd5e8c9a10 in ./build/app --compiler=ldc2 -v
+SUCCESS all 42 tests passed
+diff --git a/source/app.d b/source/app.d
+--- a/source/app.d
++++ b/source/app.d
+@@ -1,3 +1,4 @@ module app;
+ import std.stdio;
++import shellcolorizer;
+-import std.conv;
+pre [31mred upstream[0m post

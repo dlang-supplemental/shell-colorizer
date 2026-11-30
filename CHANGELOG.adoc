@@ -1,0 +1,6 @@
+= Changelog
+
+== 2026-11-30 — v0.1.0
+
+* Initial release: line tokenizer for shell and log output, muted OKLCH palettes with WCAG AA and APCA contrast floors on light and dark surfaces, ANSI / JSON / HTML / CSS renderers, and the `shell-colorizer` pipe filter CLI.
+* Detail: link:changelog-details/2026-11-30%20-%20initial%20shell%20colorizer.adoc[Initial shell colorizer].

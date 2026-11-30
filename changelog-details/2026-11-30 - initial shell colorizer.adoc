@@ -1,0 +1,24 @@
+= Initial shell colorizer
+
+== Summary
+
+`shell-colorizer` 0.1.0 colors shell and log output with a muted palette that is guaranteed to stay readable. It ships as a D library (tokenizer, palettes, renderers) and a small pipe filter CLI.
+
+== Why
+
+No D package colorized command or log output: DUB had ANSI escape emitters and source-code lexers, but nothing that understands timestamps, levels, paths, HTTP codes, or diffs in arbitrary output. DevCentr Rundock needs this to show captured server output with color revealed only on hover, without raw escape codes leaking into its UI.
+
+== Scope (v0.1)
+
+* Tokenizer roles: timestamp, duration, path (Unix and Windows), url, uuid, ip (v4 and v6), number, flag, string, keyword, key, value, pointer, process, http-method, http-status-2xx..5xx, level-error/warn/info/debug/trace/success, diff-add/del/hunk, ansi
+* Escape handling: CSI/SGR (16, 256, truecolor, colon form), OSC, DCS, charset selects stripped; carriage-return overwrite; invalid UTF-8 repaired
+* Palette: OKLCH muting (`kL` 0.55, `kC` 0.42), sRGB gamut mapping, WCAG ≥ 4.5:1 and APCA `|Lc|` ≥ 60 / 45 floors on both surfaces, custom surfaces
+* Renderers: ANSI truecolor / 256 / none (`NO_COLOR`), JSON spans with UTF-8 and UTF-16 offsets, HTML spans, CSS tokens with hover-only reveal
+
+== Approach
+
+Feature parity with tailspin is matched spec for spec from its documented behavior; no implementation was copied or translated. OKLab, WCAG 2.1, and APCA-W3 0.0.98G-4g are implemented from their published formulas and tested against reference values.
+
+== Non-goals
+
+Terminal emulation (see `vt-d`), background colors, bold or underline styling (color only, so hover reveal never shifts layout), language-aware source-code colorizing.

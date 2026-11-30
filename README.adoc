@@ -1,0 +1,276 @@
+ifndef::env-github[:icons: font]
+:toc: macro
+:toc-title:
+:toclevels: 2
+:sectanchors:
+
+ifdef::env-github[]
+++++
+<a id="readme-top"></a>
+<div align="center">
+<a href="https://code.dlang.org/packages/shell-colorizer"><img src="https://img.shields.io/dub/v/shell-colorizer.svg?style=for-the-badge" alt="Dub version"></a>
+<a href="https://github.com/dlang-supplemental/shell-colorizer/graphs/contributors"><img src="https://img.shields.io/github/contributors/dlang-supplemental/shell-colorizer.svg?style=for-the-badge" alt="Contributors"></a>
+<a href="https://github.com/dlang-supplemental/shell-colorizer/network/members"><img src="https://img.shields.io/github/forks/dlang-supplemental/shell-colorizer.svg?style=for-the-badge" alt="Forks"></a>
+<a href="https://github.com/dlang-supplemental/shell-colorizer/stargazers"><img src="https://img.shields.io/github/stars/dlang-supplemental/shell-colorizer.svg?style=for-the-badge" alt="Stars"></a>
+<a href="https://github.com/dlang-supplemental/shell-colorizer/issues"><img src="https://img.shields.io/github/issues/dlang-supplemental/shell-colorizer.svg?style=for-the-badge" alt="Issues"></a>
+<a href="https://github.com/dlang-supplemental/shell-colorizer/blob/main/LICENSE"><img src="https://img.shields.io/github/license/dlang-supplemental/shell-colorizer.svg?style=for-the-badge" alt="License"></a>
+<br />
+<h3 align="center">shell-colorizer</h3>
+<p align="center">
+Muted, contrast-safe colorizer for shell and log output, for the D programming language.<br />
+<a href="https://github.com/dlang-supplemental/shell-colorizer/issues">Report Bug</a>
+&middot;
+<a href="https://github.com/dlang-supplemental/shell-colorizer/issues">Request Feature</a>
+</p>
+</div>
+++++
+endif::[]
+
+ifndef::env-github[]
+image:https://img.shields.io/dub/v/shell-colorizer.svg?style=for-the-badge[Dub version,link=https://code.dlang.org/packages/shell-colorizer]
+image:https://img.shields.io/github/contributors/dlang-supplemental/shell-colorizer.svg?style=for-the-badge[Contributors,link=https://github.com/dlang-supplemental/shell-colorizer/graphs/contributors]
+image:https://img.shields.io/github/forks/dlang-supplemental/shell-colorizer.svg?style=for-the-badge[Forks,link=https://github.com/dlang-supplemental/shell-colorizer/network/members]
+image:https://img.shields.io/github/stars/dlang-supplemental/shell-colorizer.svg?style=for-the-badge[Stars,link=https://github.com/dlang-supplemental/shell-colorizer/stargazers]
+image:https://img.shields.io/github/issues/dlang-supplemental/shell-colorizer.svg?style=for-the-badge[Issues,link=https://github.com/dlang-supplemental/shell-colorizer/issues]
+image:https://img.shields.io/github/license/dlang-supplemental/shell-colorizer.svg?style=for-the-badge[License,link=https://github.com/dlang-supplemental/shell-colorizer/blob/main/LICENSE]
+
+= shell-colorizer
+
+Muted, contrast-safe colorizer for shell and log output, for the D programming language.
+
+link:https://github.com/dlang-supplemental/shell-colorizer/issues[Report Bug] ·
+link:https://github.com/dlang-supplemental/shell-colorizer/issues[Request Feature]
+endif::[]
+
+++++
+<details>
+<summary>Table of Contents</summary>
+++++
+toc::[]
+++++
+</details>
+++++
+
+Package name on DUB: `shell-colorizer`.
+
+== About The Project
+
+`shell-colorizer` reads command and log output one line at a time, finds the parts worth telling apart (timestamps, log levels, paths, URLs, IPs, HTTP status codes, `key=value` pairs, diffs, and colors already set by upstream tools), and colors them with a palette that stays quiet: each role color is pulled toward the body text in OKLCH so it reads as a tint, not a shout.
+
+The palette is math, not taste. Every role is guaranteed to meet **WCAG 2.1 AA (4.5:1)** and an **APCA-W3 lightness contrast floor** on both the light and the dark surface, including surfaces you pass in from your own UI.
+
+It is a library first (tokenizer, palettes, renderers) with a small pipe filter CLI on top. Output can be ANSI for a terminal, or JSON / HTML spans for a GUI host that wants to show color only on hover.
+
+=== Related packages
+
+[cols="1,2", options="header"]
+|===
+| Package | Role
+
+| **shell-colorizer** (this)
+| Tokenize output lines → muted, contrast-checked role colors → ANSI / JSON / HTML / CSS
+
+| link:https://github.com/dlang-supplemental/vt-d[`vt-d`]
+| VT/ANSI parser and character-cell screen model (terminal emulation, not colorizing)
+
+| link:https://github.com/bensadeh/tailspin[tailspin] (Rust)
+| Log file colorizer; this package matches its feature set spec for spec (clean-room, no shared code)
+
+| link:https://code.dlang.org/packages/colorize[`colorize`] / link:https://code.dlang.org/packages/jansi[`jansi`]
+| Emit ANSI escape codes — no tokenizer or palette
+|===
+
+== Features
+
+* **Line tokenizer** for shell and log output, fast enough for live tails; spans never overlap and never split a UTF-8 sequence
+* **Roles:** timestamps (ISO 8601 / RFC 3339, syslog, Apache, clock), durations (`12ms`, `3.4s`, `2m30s`), Unix and Windows paths, URLs, UUIDs, IPv4 / IPv6, numbers and sizes, CLI flags, quoted strings, keywords (`true` / `false` / `null`), `key=value`, pointers, `name[pid]`, HTTP methods and 2xx–5xx statuses, log levels, unified diffs
+* **Upstream ANSI** colors are stripped from the text and kept as `ansi` spans whose color is muted into your palette, so a raw `ESC` never reaches UI text
+* **OKLCH muting:** `L' = (1 − kL)·L_r + kL·L_text`, `C' = kC·C_r`, `H' = H_r`, then sRGB gamut mapping
+* **Contrast floors:** WCAG ≥ 4.5:1 for every role; APCA `|Lc|` ≥ 60 for primary roles (levels, HTTP statuses, diffs) and ≥ 45 for the rest, on light *and* dark
+* **Renderers:** truecolor or 256-color ANSI (honours `NO_COLOR`, resets at every line end), JSON spans with light and dark colors, HTML spans, CSS custom properties with a hover-only reveal
+* Zero dependencies beyond Phobos; WCAG and APCA math is unit-tested against reference values
+
+== Usage
+
+=== CLI
+
+[source,shell]
+----
+dub build 2>&1 | shell-colorizer
+tail -f app.log | shell-colorizer --theme light
+shell-colorizer --format json build.log > build.spans.jsonl
+shell-colorizer --format css > shell-colorizer.css
+----
+
+[cols="1,3", options="header"]
+|===
+| Option | Meaning
+
+| `--format ansi\|json\|html\|css` | Output kind (default `ansi`)
+| `--theme dark\|light` | Surface the ANSI colors are tuned for (default `dark`)
+| `--color-depth auto\|truecolor\|256` | ANSI depth; `auto` reads `NO_COLOR`, `COLORTERM`, `TERM`
+| `--no-color` | Plain text with escape codes stripped
+| `--mute-chroma K` | Chroma multiplier `kC`, 0..1 (default 0.42)
+| `--mute-lightness K` | Pull toward body text `kL`, 0..1 (default 0.55)
+| `--surface-bg HEX`, `--body-fg HEX` | Override the active theme's surface and text
+| `--light-bg`, `--light-fg`, `--dark-bg`, `--dark-fg` | Override both surfaces (JSON, HTML, CSS)
+| `--disable LIST` | Roles or groups to leave plain, e.g. `number,level`
+| `--diff auto\|always\|never` | Diff detection (default `auto`: only after a diff header)
+| `--ansi mute\|strip` | Mute upstream colors into the palette, or drop them
+| `--list-roles` | Print role and group names
+|===
+
+Exit codes: `0` success, `1` a file could not be read, `2` usage error.
+
+=== Library
+
+[source,d]
+----
+import shellcolorizer;
+
+void main()
+{
+    import std.stdio : writeln;
+
+    // Precompute both palettes. Pass Theme values to match a host UI exactly.
+    auto pair = buildPalettePair(MuteParams.init,
+        Theme("light", Rgb.parse("#faf6f1"), Rgb.parse("#2e2520")),
+        Theme("dark", Rgb.parse("#1c1714"), Rgb.parse("#e8ddd0")));
+
+    ColorizerConfig cfg;
+    cfg.keywords = [KeywordRule("deployed", Role.levelSuccess)];
+    auto colorizer = Colorizer(cfg);            // stateful: carries SGR color and diff state
+
+    auto line = colorizer.colorizeLine("2026-11-30T00:15:42Z ERROR open /etc/app.conf failed");
+    writeln(renderAnsi(line, pair.dark, ColorDepth.truecolor));
+    writeln(renderJson(line, pair));
+}
+----
+
+Demo:
+
+[source,shell]
+----
+dub run -- --color-depth truecolor examples/sample.log
+----
+
+== Installation
+
+Add to `dub.json`:
+
+[source,json]
+----
+"dependencies": {
+    "shell-colorizer": "~>0.1.0"
+}
+----
+
+Or `dub.sdl`:
+
+[source,sdl]
+----
+dependency "shell-colorizer" version="~>0.1.0"
+----
+
+Dependents get the `library` configuration automatically. The default configuration (`cli`) builds the `shell-colorizer` executable.
+
+== Roles
+
+[cols="1,3", options="header"]
+|===
+| Role | Matches
+
+| `timestamp` | `2026-11-30T00:15:42.123Z`, `2026-11-30 00:15:42,123`, `Nov 30 00:15:42`, `30/Nov/2026:00:15:42 -0600`, `12:34:56.789`
+| `duration` | `12ms`, `3.4s`, `500µs`, `2m30s`, `1h2m3s`, `5mins`
+| `path` | `/var/log/app.log`, `~/code`, `./build.sh`, `src/app.d`, `Z:\code\x.d`, `C:/Users/x`, `\\server\share`
+| `url` | `http(s)://`, `ws(s)://`, `ftp://`, `file://` (trailing punctuation trimmed, balanced brackets kept)
+| `uuid` | `123e4567-e89b-12d3-a456-426614174000`
+| `ip` | IPv4 with optional `:port` or `/cidr`; IPv6 including `::` compression
+| `number` | integers, decimals, exponents, `0x1f`, sizes (`1.5GiB`, `512kb`), percentages
+| `flag` | `--long`, `-v` (after whitespace)
+| `string` | `"double"` and `'single'` quoted, with escapes
+| `keyword` | `true`, `false`, `null`, `nil`, `None`, `undefined`, `NaN`, plus custom rules
+| `key`, `value` | `key=value` (logfmt) and JSON `"key":`
+| `pointer` | `0x` followed by 8 or more hex digits
+| `process` | `sshd[1234]`, `postfix/smtpd[77]`
+| `http-method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `CONNECT`, `OPTIONS`, and `HTTP/1.1`
+| `http-status-2xx` … `http-status-5xx` | a 3-digit 100–599 code after an HTTP method or protocol on the line, or as the value of `status=` / `code=`
+| `level-error`, `level-warn`, `level-info`, `level-debug`, `level-trace`, `level-success` | level words in any case (`ERROR`, `warning`, `Info`) and short forms (`ERR`, `WRN`, `INF`, `DBG`, `TRC`, `OK`)
+| `diff-add`, `diff-del`, `diff-hunk` | unified diff lines; `diff-hunk` also covers file headers
+| `ansi` | text colored by an upstream SGR sequence (16, 256, or truecolor), muted into the palette
+|===
+
+Groups for `--disable` and `ColorizerConfig.setGroup`: `time`, `network`, `path`, `identity`, `literal`, `key-value`, `flag`, `level`, `diff`, `ansi`. A prefix such as `level` or `http-status` selects every role under it.
+
+== Palette math
+
+Each role has an OKLCH base `(L_r, C_r, H_r)`. For a surface theme with body text lightness `L_text`:
+
+----
+L' = (1 - kL) * L_r + kL * L_text     kL = 0.55 by default
+C' = kC * C_r                          kC = 0.42 by default
+H' = H_r
+----
+
+The muted color is gamut-mapped into sRGB by reducing chroma at fixed lightness and hue. It must then pass, against the surface:
+
+* WCAG 2.1 contrast ≥ 4.5:1 (all roles)
+* APCA-W3 0.0.98G-4g `|Lc|` ≥ 60 for primary roles (`level-*`, `http-status-*`, `diff-*`) and ≥ 45 for secondary roles
+
+If it fails, `L'` steps away from the surface lightness until both floors pass; if that runs out, the body text color is used. `dub test` checks every role on the default surfaces, several custom surfaces, a sweep of `kL` / `kC`, and all 256 xterm colors as upstream ANSI input.
+
+Default surfaces: light `#fbf9f5` / `#2b2824`, dark `#17181c` / `#d9d5cd`.
+
+== JSON span contract
+
+`renderJson` (and `--format json`) writes one object per line:
+
+[source,json]
+----
+{"text":"2026-11-30T00:15:42Z ERROR disk full",
+ "spans":[
+  {"start":0,"end":20,"role":"timestamp","rgbLight":"#475d74","rgbDark":"#a7bfda","start16":0,"end16":20},
+  {"start":21,"end":26,"role":"level-error","rgbLight":"#7d3b35","rgbDark":"#eda097","start16":21,"end16":26}]}
+----
+
+* `text` is the visible line: escape sequences removed, carriage-return overwrites applied, control characters other than tab dropped, invalid UTF-8 replaced with U+FFFD.
+* `spans` are sorted and never overlap; text outside spans is plain.
+* `start` / `end` are UTF-8 byte offsets. `start16` / `end16` are UTF-16 code unit offsets for JavaScript (`text.slice(start16, end16)`).
+* `role` is a stable name from the roles table. `rgbLight` / `rgbDark` are the resolved, contrast-checked colors for each surface (for `ansi` spans, the upstream color muted into that surface).
+
+== CSS hover contract
+
+`renderCss` (and `--format css`) emits:
+
+. `--tok-<role>` custom properties on `:root` for the light palette, overridden for the dark palette under `@media (prefers-color-scheme: dark)` on `:root:not([data-theme="light"])` and on `:root[data-theme="dark"]`. Selectors are configurable through `CssOptions` (for example `.dark` / `.light`).
+. Reveal rules: `.sc-output .sc-tok` uses `color: inherit` at rest; each `[data-role]` maps `--sc-reveal` to its token; `.sc-output:hover .sc-tok` and `.sc-output:focus-within .sc-tok` switch to `color: var(--sc-reveal)`. `ansi` spans read inline `--sc-ansi-light` / `--sc-ansi-dark`.
+. Only `color` changes, so revealing causes no layout shift. The transition is disabled under `prefers-reduced-motion`.
+
+Host markup (what `renderHtml` produces inside the container):
+
+[source,html]
+----
+<pre class="sc-output" tabindex="0">
+<span class="sc-tok" data-role="timestamp">2026-11-30T00:15:42Z</span> <span class="sc-tok" data-role="level-error">ERROR</span> disk full
+</pre>
+----
+
+`tabindex="0"` lets keyboard users reveal colors with focus as well as hover.
+
+== Built With
+
+* Runtime: D (LDC / DMD), Phobos only
+* Packaging: DUB (`dub.sdl`)
+
+== Changelog
+
+See link:CHANGELOG.adoc[CHANGELOG].
+
+== License
+
+MIT — see link:LICENSE[LICENSE].
+
+== Contact
+
+* GitHub: link:https://github.com/dlang-supplemental/shell-colorizer[dlang-supplemental/shell-colorizer]
+* Org: link:https://github.com/dlang-supplemental[dlang-supplemental]
