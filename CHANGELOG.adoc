@@ -1,5 +1,7 @@
 = Changelog
 
+See also the link:https://dlang-supplemental.github.io/docs/home/changelog/[dlang-supplemental Docs Hub Changelog].
+
 == 2026-11-30 — v0.1.0
 
 * Initial release: line tokenizer for shell and log output, muted OKLCH palettes with WCAG AA and APCA contrast floors on light and dark surfaces, ANSI / JSON / HTML / CSS renderers, and the `shell-colorizer` pipe filter CLI.
